@@ -19,7 +19,7 @@ import importlib.util
 import numpy as np
 import pandas as pd
 
-_BASE = os.path.dirname(os.path.abspath(__file__))
+_BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 _cfg_path = os.path.join(_BASE, "config.py")
 _cfg_spec = importlib.util.spec_from_file_location("_cfg", _cfg_path)

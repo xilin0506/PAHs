@@ -36,11 +36,11 @@ data/
 
 | Item | Description |
 |---|---|
-| Location | `raw/gems/csv/GEMS_<Compound>_<Year>.csv` (not in git — re-download via `code/download_gems.py` or `download_files.sh`) |
+| Location | `raw/gems/csv/GEMS_<Compound>_<Year>.csv` (not in git — re-download via `code/download/gems.py` or `download_files.sh`) |
 | Source | GEMS v8.1 (SUSTech, https://gems.sustech.edu.cn ) |
 | Content | 40 PAH compounds × 42 years (1980–2021) × sector-level emissions; 1,680 CSVs |
 | Units | Mg (tonnes) per year, rows of country × compound × year × sector |
-| Use | Aggregated to country-year-compound by `code/build_exposure.py`, then TEF-weighted to BaP equivalents |
+| Use | Aggregated to country-year-compound by `code/build/exposure.py`, then TEF-weighted to BaP equivalents |
 
 ### 1.2 TEF weight table
 
@@ -54,12 +54,12 @@ data/
 
 | Subdirectory | File | Content | Use |
 |---|---|---|---|
-| `incidence/` | `IHME-GBD_2023_DATA-c437ee83-1.csv` | Thyroid-cancer incidence, age-standardised rate, by sex, 204 countries | Primary outcome `asir` (`code/outcome_asir.py`) |
-| `deaths/{male,female}/` | `…-371886f2-1.csv`, `…-333f68ba-1.csv` | Mortality (ASMR) | Alternative outcome SEN-03 (`code/outcome_mortality.py`) |
+| `incidence/` | `IHME-GBD_2023_DATA-c437ee83-1.csv` | Thyroid-cancer incidence, age-standardised rate, by sex, 204 countries | Primary outcome `asir` (`code/build/outcome_asir.py`) |
+| `deaths/{male,female}/` | `…-371886f2-1.csv`, `…-333f68ba-1.csv` | Mortality (ASMR) | Alternative outcome SEN-03 (`code/build/outcome_mortality.py`) |
 | `daly/{male,female}/` | `…-1638738b-1.csv`, `…-c2a7d668-1.csv` | DALY rates | Same |
 
 Source: IHME GBD 2023 results tool (https://vizhub.healthdata.org/gbd-results/ ). Filters
-applied by `outcome_asir.py`: measure = incidence, cause = thyroid cancer, age = age-standardised,
+applied by `build/outcome_asir.py`: measure = incidence, cause = thyroid cancer, age = age-standardised,
 metric = rate; years 2000–2021; country names mapped to ISO3.
 
 ### 1.4 World Bank WDI
@@ -68,13 +68,13 @@ metric = rate; years 2000–2021; country names mapped to ISO3.
 |---|---|
 | Location | `raw/worldbank/world_bank_data_2025-selected-columns.csv` |
 | Indicators | GDP per capita PPP (NY.GDP.PCAP.PP.KD), urban share (SP.URB.TOTL.IN.ZS), PM2.5 (EN.ATM.PM25.MC.M3), overweight (SH.STA.OWAD.ZS), smoking (SH.PRV.SMOK) |
-| Use | Covariates; `code/download_worldbank.py` can also re-fetch from the API |
+| Use | Covariates; `code/download/worldbank.py` can also re-fetch from the API |
 
 ### 1.5 WHO UHC
 
 | Item | Description |
 |---|---|
-| Location | `derived/covariates/who_uhc.csv` (fetched by `code/download_uhc.py` from WHO GHO OData) |
+| Location | `derived/covariates/who_uhc.csv` (fetched by `code/download/uhc.py` from WHO GHO OData) |
 | Indicator | `UHC_INDEX_REPORTED` (0–100), sparse measurement years |
 | Use | Stratification variable only (median country-average UHC split); not a continuous covariate |
 
@@ -84,7 +84,7 @@ metric = rate; years 2000–2021; country names mapped to ISO3.
 |---|---|
 | Location | `raw/globocan/dataset-asr-inc-{males,females}-in-2024-thyroid.csv` |
 | Content | 2024 thyroid-cancer age-standardised rates (world standard population) |
-| Use | SEN-11 external consistency check (`code/globocan_crossval.py`) |
+| Use | SEN-11 external consistency check (`code/analysis/globocan_crossval.py`) |
 
 ### 1.7 Natural Earth boundaries
 
@@ -109,25 +109,25 @@ metric = rate; years 2000–2021; country names mapped to ISO3.
 
 | File | Rows | Script | Description |
 |---|---|---|---|
-| `country_exposure_gems.csv` | 9,324 (222 countries × 42 years) | `build_exposure.py` | **Main exposure**: 40-PAH TEF-weighted BaP-eq total emissions (Mg), column `bap_eq_gems` |
-| `country_exposure_gems_compound.csv` | 372,960 (222 × 42 × 40) | `build_exposure.py` | Compound-level emissions (Table G2 verification) |
-| `country_exposure_methyl.csv` | 9,324 | `split_exposure.py` | Methylated PAHs (10 compounds) TEF-weighted, column `bap_eq_methyl` |
-| `country_exposure_all40.csv` | 9,324 | `split_exposure.py` | 40-compound total, column `bap_eq_all40` |
+| `country_exposure_gems.csv` | 9,324 (222 countries × 42 years) | `build/exposure.py` | **Main exposure**: 40-PAH TEF-weighted BaP-eq total emissions (Mg), column `bap_eq_gems` |
+| `country_exposure_gems_compound.csv` | 372,960 (222 × 42 × 40) | `build/exposure.py` | Compound-level emissions (Table G2 verification) |
+| `country_exposure_methyl.csv` | 9,324 | `build/exposure_split.py` | Methylated PAHs (10 compounds) TEF-weighted, column `bap_eq_methyl` |
+| `country_exposure_all40.csv` | 9,324 | `build/exposure_split.py` | 40-compound total, column `bap_eq_all40` |
 
 ### 2.2 outcome/
 
 | File | Rows | Script | Description |
 |---|---|---|---|
-| `asir_country.csv` | 8,976 (204 × 22 × 2 sexes) | `outcome_asir.py` | Thyroid-cancer ASIR (per 100,000), `sex ∈ {female, male}` |
-| `asmr_country.csv` | 8,976 | `outcome_mortality.py` | ASMR (SEN-03) |
-| `daly_rate_country.csv` | 8,976 | `outcome_mortality.py` | DALY rate (SEN-03) |
+| `asir_country.csv` | 8,976 (204 × 22 × 2 sexes) | `build/outcome_asir.py` | Thyroid-cancer ASIR (per 100,000), `sex ∈ {female, male}` |
+| `asmr_country.csv` | 8,976 | `build/outcome_mortality.py` | ASMR (SEN-03) |
+| `daly_rate_country.csv` | 8,976 | `build/outcome_mortality.py` | DALY rate (SEN-03) |
 
 ### 2.3 covariates/
 
 | File | Script | Description |
 |---|---|---|
-| `worldbank_covariates.csv` | `download_worldbank.py` | Country-year long table incl. `log_gdp` |
-| `who_uhc.csv` | `download_uhc.py` | Country-year UHC index |
+| `worldbank_covariates.csv` | `download/worldbank.py` | Country-year long table incl. `log_gdp` |
+| `who_uhc.csv` | `download/uhc.py` | Country-year UHC index |
 
 ### 2.4 panel/ — main analysis panel (entry point for all downstream analyses)
 
@@ -138,7 +138,7 @@ metric = rate; years 2000–2021; country names mapped to ISO3.
 | `coverage_matrix.csv` | 5,060 (230 × 22) | 5 | `has_pah/has_asir/has_covariates` coverage flags |
 | `panel_final.parquet` | 8,624 | — | Delivery snapshot (`14_manifest.py`) |
 
-Key derived columns (`build_panel.py`): `pah_lag10_15` = mean over t−15…t−10;
+Key derived columns (`build/panel.py`): `pah_lag10_15` = mean over t−15…t−10;
 `log2_pah = log2(pah+1e-6)`; `log_asir = log(asir+1e-6)`.
 
 ### 2.5 clbr/

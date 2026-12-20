@@ -18,7 +18,7 @@ split_exposure.py — 将 GEMS 40 种 PAH 拆为三套「TEF 加权」暴露
 import os
 import pandas as pd
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 COMP_PATH = os.path.join(cfg.EXPOSURE_DIR, "country_exposure_gems_compound.csv")
 XLSX_PATH = cfg.TEF_XLSX
 OUT_BAEQ = os.path.join(cfg.EXPOSURE_DIR, "country_exposure_gems.csv")

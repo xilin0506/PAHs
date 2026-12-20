@@ -9,7 +9,12 @@ explainable AI (SHAP / ALE).
 ## Repository layout
 
 ```
-├── code/                  # Analysis pipeline (execution order in docs/REPRODUCTION.md; start with config.py)
+├── code/                  # Analysis pipeline (execution order in docs/REPRODUCTION.md)
+│   ├── config.py          # Shared configuration: paths, seed, lag windows, TEF, ML settings
+│   ├── download/          # Public data acquisition (GEMS, World Bank, WHO UHC)
+│   ├── build/             # Exposure, outcome and panel construction
+│   ├── analysis/          # FE regression, ML, XAI, sensitivity analyses
+│   └── figures/           # Exploratory figures and paper main figure
 ├── data/
 │   ├── raw/               # Public source data (see data/README.md)
 │   └── derived/           # Script-generated intermediate data (panel = entry point)
@@ -28,16 +33,16 @@ python -m pip install -r requirements.txt
 
 # Fast track (recommended): all derived data are included — rebuild the panel and rerun
 # the core analyses
-python code/build_panel.py
-python code/fe_regression.py      # FE regression + RCS (female beta = 0.1135, p < 0.001)
-python code/ml_models.py        # 5 models x 3 validations (best: MLP, temporal R2 = 0.811)
+python code/build/panel.py
+python code/analysis/fe_regression.py      # FE regression + RCS (female beta = 0.1135, p < 0.001)
+python code/analysis/ml_models.py        # 5 models x 3 validations (best: MLP, temporal R2 = 0.811)
 ```
 
 The full 11-step chain — including rebuilding country-level exposure from the 1,680
 GEMS source CSVs (mode A) — is described in [docs/REPRODUCTION.md](docs/REPRODUCTION.md).
 
 > The 4 GB of raw sector-level GEMS CSVs are not stored in this repository.
-> Re-download them with `code/download_gems.py` (GEMS account token required; the
+> Re-download them with `code/download/gems.py` (GEMS account token required; the
 > shared script has credentials removed) or `data/raw/gems/download_files.sh`.
 
 ## Reproducibility

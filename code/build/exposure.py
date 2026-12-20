@@ -22,7 +22,7 @@ import importlib.util
 
 import pandas as pd
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSV_DIR = cfg.GEMS_CSV_DIR
 OUT_DIR = cfg.EXPOSURE_DIR
 XLSX = cfg.TEF_XLSX

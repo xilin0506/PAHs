@@ -31,7 +31,7 @@ from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize, LogNorm
 
 # ---- 载入配置 (数字开头文件不能直接 import) ----
-_BASE = os.path.dirname(os.path.abspath(__file__))
+_BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _load_module(name, path):

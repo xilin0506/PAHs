@@ -22,14 +22,14 @@ matplotlib.rcParams["font.sans-serif"] = [
     "Microsoft YaHei", "SimHei", "SimSun", "Arial Unicode MS", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 
-_BASE = os.path.dirname(os.path.abspath(__file__))
+_BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 _cfg_path = os.path.join(_BASE, "config.py")
 _cfg_spec = importlib.util.spec_from_file_location("_cfg", _cfg_path)
 cfg = importlib.util.module_from_spec(_cfg_spec)
 _cfg_spec.loader.exec_module(cfg)
 
-_fe07_path = os.path.join(_BASE, "fe_regression.py")
+_fe07_path = os.path.join(_BASE, "analysis", "fe_regression.py")
 _fe07_spec = importlib.util.spec_from_file_location("_fe07", _fe07_path)
 fe07 = importlib.util.module_from_spec(_fe07_spec)
 _fe07_spec.loader.exec_module(fe07)

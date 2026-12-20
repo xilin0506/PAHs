@@ -33,7 +33,7 @@ from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize, LogNorm
 
 # ---- 载入配置 (文件以数字开头, 不能直接 import) ----
-_BASE = os.path.dirname(os.path.abspath(__file__))
+_BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _load_module(name, path):
@@ -44,8 +44,8 @@ def _load_module(name, path):
 
 
 cfg = _load_module("cfg", os.path.join(_BASE, "config.py"))
-mlm = _load_module("mlm", os.path.join(_BASE, "ml_models.py"))  # CONTINENT_MAP / make_pipeline
-fe07 = _load_module("fe07", os.path.join(_BASE, "fe_regression.py"))  # rcs_basis
+mlm = _load_module("mlm", os.path.join(_BASE, "analysis", "ml_models.py"))  # CONTINENT_MAP / make_pipeline
+fe07 = _load_module("fe07", os.path.join(_BASE, "analysis", "fe_regression.py"))  # rcs_basis
 
 np.random.seed(cfg.SEED)
 warnings.filterwarnings("ignore")
@@ -525,10 +525,10 @@ def mf2_panel_b_source(recons):
 # MF2 - Panel C: 暴露-反应曲线 (FE-RCS 主 + ALE 对比) + rug
 # =========================================================================== #
 def _load_rcs_helper():
-    """动态加载 29_figures_v2 的 rcs_dose, 保证三口径 RCS 与 Figure3 同源。"""
+    """动态加载 exploratory 的 rcs_dose, 保证三口径 RCS 与 Figure3 同源。"""
     import importlib.util
     base = os.path.dirname(os.path.abspath(__file__))
-    spec = importlib.util.spec_from_file_location("_fig29", os.path.join(base, "exploratory_figures.py"))
+    spec = importlib.util.spec_from_file_location("_fig29", os.path.join(os.path.dirname(os.path.abspath(__file__)), "exploratory.py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

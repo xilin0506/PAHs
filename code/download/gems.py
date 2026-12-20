@@ -24,7 +24,7 @@ import zipfile
 
 import requests
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DOWNLOAD_SH = os.path.join(BASE_DIR, "data", "raw", "gems", "download_files.sh")
 OUT_DIR = os.path.join(BASE_DIR, "data", "raw", "gems")
 ZIP_DIR = os.path.join(OUT_DIR, "zips")

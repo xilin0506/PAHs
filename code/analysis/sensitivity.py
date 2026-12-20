@@ -51,7 +51,7 @@ import importlib.util
 import numpy as np
 import pandas as pd
 
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)
@@ -123,14 +123,24 @@ def continent_of(iso3: str) -> str:
 
 
 def _load_country_pop_est():
-    """复用 17_build_real_population_cities.py 的 Natural Earth POP_EST 读取
-    (真实国家人口总量), 返回 iso3 -> 人口 映射。SEN-05 排除小国用。"""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                        "17_build_real_population_cities.py")
-    spec = importlib.util.spec_from_file_location("_build_real_pop", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.load_natural_earth_pop_est()
+    """从 Natural Earth admin_0_countries 读取 POP_EST (真实国家人口总量),
+    返回 iso3 -> 人口 映射。SEN-05 排除小国用。"""
+    import shapefile  # pyshp
+    reader = shapefile.Reader(cfg.NE_SHP)
+    pop_est = {}
+    for sr in reader.iterShapeRecords():
+        a = sr.record.as_dict()
+        iso = a.get("ISO_A3")
+        if not iso or iso == "-99":
+            iso = a.get("ADM0_A3")
+        if not iso:
+            continue
+        try:
+            pe = float(a.get("POP_EST") or 0.0)
+        except (TypeError, ValueError):
+            pe = 0.0
+        pop_est[iso] = max(pe, 0.0)
+    return pop_est
 
 
 # =====================================================================

@@ -1,18 +1,17 @@
 """
-all40_regression.py — 40 种全 PAH 加权 BaP_eq (log2_all40) 的平行时空关联
+methyl_regression.py — 甲基 PAH 总量暴露 (log2_methyl) 的平行时空关联
 
-第三套集合暴露: 非甲基 30 种 × TEF + 甲基 10 种 × 母体 TEF (0.001/0.01)。
 与主暴露 (非甲基 30 种 BaP_eq) 完全相同的建模设定:
   双向固定效应 (国家 FE + 年份 FE) + 国家聚类 SE
   协变量: log_gdp, urban_pct, pm25_lag10_15 (与 07 主回归一致)
   结局: log_asir (female / male)
   RCS 非线性检验 (4 节点, Harrell 分位)
 
-输入: output/panel_covariates.csv (含 log2_all40 列, 由 build_panel.py 生成)
+输入: output/panel_covariates.csv (含 log2_methyl 列, 由 build_panel.py 生成)
 输出:
-  output/tables/table_all40_results.csv  (crude / adjusted / adjusted_obesity)
-  output/tables/table_all40_rcs.csv      (RCS 总体关联 + 非线性联合检验)
-  output/tables/table_all40_robust.csv   (排除暴露不可靠国家后的稳健主结果)
+  output/tables/table_methyl_results.csv  (crude / adjusted / adjusted_obesity)
+  output/tables/table_methyl_rcs.csv      (RCS 总体关联 + 非线性联合检验)
+  output/tables/table_methyl_robust.csv   (排除甲基暴露不可靠国家后的稳健主结果)
 """
 import os
 import importlib.util
@@ -20,21 +19,23 @@ import importlib.util
 import numpy as np
 import pandas as pd
 
-_BASE = os.path.dirname(os.path.abspath(__file__))
+_BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# 加载配置
 _cfg_path = os.path.join(_BASE, "config.py")
 _cfg_spec = importlib.util.spec_from_file_location("_cfg", _cfg_path)
 cfg = importlib.util.module_from_spec(_cfg_spec)
 _cfg_spec.loader.exec_module(cfg)
 
-_fe07_path = os.path.join(_BASE, "fe_regression.py")
+# 复用 07 的 RCS 基函数与联合 Wald 检验
+_fe07_path = os.path.join(_BASE, "analysis", "fe_regression.py")
 _fe07_spec = importlib.util.spec_from_file_location("_fe07", _fe07_path)
 fe07 = importlib.util.module_from_spec(_fe07_spec)
 _fe07_spec.loader.exec_module(fe07)
 
 COVARIATES = list(cfg.CORE_COVARIATES)   # [log_gdp, urban_pct, pm25_lag10_15]
 CONFOUNDER = "overweight_rate"
-MAIN_EXP = "log2_all40"
+MAIN_EXP = "log2_methyl"
 
 
 def fit_fe_generic(sub, exog_cols, main_exp):
@@ -55,7 +56,7 @@ def main():
     cfg.ensure_dirs()
     panel = pd.read_csv(os.path.join(cfg.PANEL_DIR, "panel_covariates.csv"))
     if MAIN_EXP not in panel.columns:
-        raise SystemExit("panel_covariates.csv 缺少 log2_all40, 请先运行 build_panel.py")
+        raise SystemExit("panel_covariates.csv 缺少 log2_methyl, 请先运行 build_panel.py")
 
     knot_q = list(cfg.RCS_KNOT_QUANTILES)
     n_spline = len(knot_q) - 2
@@ -68,6 +69,7 @@ def main():
         sub_all = panel[panel["sex"] == sex].copy()
         sub_cc = sub_all.dropna(subset=COVARIATES + [MAIN_EXP, "log_asir"]).copy()
 
+        # 线性: crude / adjusted
         for label, exog in [("crude", [MAIN_EXP]),
                             ("adjusted", [MAIN_EXP] + COVARIATES)]:
             beta, se, pval, lo, hi = fit_fe_generic(sub_cc, exog, MAIN_EXP)
@@ -79,6 +81,7 @@ def main():
             print(f"  [{sex}/{label}] n={len(sub_cc)} beta={beta:.4f} "
                   f"p={pval:.4g} exp(b)-1={(np.exp(beta)-1)*100:+.2f}%")
 
+        # adjusted_obesity
         if has_overweight:
             ob_cols = COVARIATES + [CONFOUNDER]
             sub_ob = sub_all.dropna(subset=ob_cols + [MAIN_EXP, "log_asir"]).copy()
@@ -117,10 +120,10 @@ def main():
         print(f"  [{sex}/RCS] knots={np.round(knots,3)} overall p={ov_p:.4g} "
               f"nonlin p={nl_p:.4g} -> {conclusion}")
 
-        # 稳健主结果: 排除全40加权暴露接近 0 的国家 (log2 极端杠杆点)
-        if "all40_lag10_15" in panel.columns:
-            cm = panel[panel["sex"] == sex].groupby("iso3")["all40_lag10_15"].mean()
-            unreliable = set(cm[cm < 0.002].index)  # 与主暴露同阈值 (加权当量 Mg)
+        # 稳健主结果: 排除甲基暴露接近 0 的国家 (log2 极端杠杆点)
+        if "methyl_lag10_15" in panel.columns:
+            cm = panel[panel["sex"] == sex].groupby("iso3")["methyl_lag10_15"].mean()
+            unreliable = set(cm[cm < 1e-3].index)  # < 1g, 视为清单覆盖不可靠
             sub_ro = sub_cc[~sub_cc["iso3"].isin(unreliable)].copy()
             beta, se, pval, lo, hi = fit_fe_generic(sub_ro, [MAIN_EXP] + COVARIATES, MAIN_EXP)
             robust_rows.append({"sex": sex, "excluded": ",".join(sorted(unreliable)),
@@ -132,13 +135,13 @@ def main():
                   f"beta={beta:.4f} p={pval:.4g}")
 
     pd.DataFrame(rows).to_csv(
-        os.path.join(cfg.OUTPUT_DIR, "tables", "table_all40_results.csv"), index=False)
+        os.path.join(cfg.OUTPUT_DIR, "tables", "table_methyl_results.csv"), index=False)
     pd.DataFrame(rcs_rows).to_csv(
-        os.path.join(cfg.OUTPUT_DIR, "tables", "table_all40_rcs.csv"), index=False)
+        os.path.join(cfg.OUTPUT_DIR, "tables", "table_methyl_rcs.csv"), index=False)
     if robust_rows:
         pd.DataFrame(robust_rows).to_csv(
-            os.path.join(cfg.OUTPUT_DIR, "tables", "table_all40_robust.csv"), index=False)
-    print("Saved: table_all40_results.csv / table_all40_rcs.csv / table_all40_robust.csv")
+            os.path.join(cfg.OUTPUT_DIR, "tables", "table_methyl_robust.csv"), index=False)
+    print("Saved: table_methyl_results.csv / table_methyl_rcs.csv / table_methyl_robust.csv")
 
 
 if __name__ == "__main__":
