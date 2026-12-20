@@ -1,0 +1,13 @@
+# GEMS 原始排放 CSV 体积约 4 GB, 不入 git; 用 scripts/23_gems_download.py 或
+# data/raw/gems/download_files.sh 重新下载
+data/raw/gems/csv/
+data/raw/gems/zips/
+
+# 运行产物不入库 (可由仓库脚本完整重新生成, 见 docs/09_可复现工作流.md)
+output/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db

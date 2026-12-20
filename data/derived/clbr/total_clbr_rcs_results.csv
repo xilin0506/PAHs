@@ -1,0 +1,3 @@
+﻿sex,exposure,model,n_countries,n_obs,knots_quantiles,linear_beta,linear_p,p_overall,p_nonlinear,df_spline,conclusion_nonlinear
+female,Total_ClBr_percapita (g/cap),adjusted RCS,176,176,"[0.05, 0.35, 0.65, 0.95]",0.014375575447556646,0.673255391442859,0.6506489774114101,0.6870153633007076,2,linear
+male,Total_ClBr_percapita (g/cap),adjusted RCS,176,176,"[0.05, 0.35, 0.65, 0.95]",-0.025107489403532232,0.3628768201450523,0.009423342791824206,0.659817341468727,2,linear
