@@ -1,12 +1,12 @@
 """
-13_sensitivity.py — 敏感性矩阵 (分析指南 §7, 修订版)
+sensitivity.py — 敏感性矩阵 (分析指南 §7, 修订版)
 
 修订说明 (路径 1 + 3):
   - 路径 3 (UHC 作为分层变量): SEN-06 的 UHC 变体从「剔除上四分位国家」
     改为「按国家平均 UHC 中位数分层」, 在两层内分别报告暴露效应,
-    与 07_fe_adjusted.py 的新 main_routes 保持一致, 避免把筛查强度代理
+    与 fe_regression.py 的新 main_routes 保持一致, 避免把筛查强度代理
     (UHC) 当作连续混杂放进主模型导致过度校正。
-  - 路径 1 (非线性主分析): RCS 总体关联/非线性检验已由 07_fe_adjusted.py
+  - 路径 1 (非线性主分析): RCS 总体关联/非线性检验已由 fe_regression.py
     输出 table_s10, 本森林图只报告线性斜率变体作为参考。为控制多重检验,
     对 p 值做 Benjamini-Hochberg FDR 校正 (新增列 p_fdr)。
   - 路径 0 (male 稳健主结局): log2(pah+1e-6) 在人口加权暴露接近 0 的国家
@@ -21,7 +21,7 @@
 已实现 (数据具备) 的 SEN 变体:
   SEN-01 滞后窗口: lag10_15(主基准) / lag5_10 / lag0_5 / lag15_20 (从 GEMS 暴露重建)
   SEN-02 性别:     female / male 基准 adjusted
-  SEN-03 结局替代: 死亡率 (ASMR) / DALY 率替代 ASIR (依赖 20_outcome_mortality.py)
+  SEN-03 结局替代: 死亡率 (ASMR) / DALY 率替代 ASIR (依赖 outcome_mortality.py)
   SEN-04 替代暴露: 单一 BaP (log2_bap_only) 对照 BaP_eq (log2_pah)
   SEN-05 排除小国: 按 Natural Earth POP_EST 剔除人口 < 100 万的国家
   SEN-06 过度诊断校正: (a) 剔除高筛查国家 (Vaccarella 2016 名单);
@@ -36,7 +36,7 @@
 注: 原 SEN-12「人口加权敏感性」在 GEMS 总排放口径下不再适用 (主暴露为总排放,
   国家 FE 已吸收静态国家规模, 无需人口标准化), 故已移除。
 
-SEN-11 GLOBOCAN 交叉验证: 由 21_globocan_crossval.py 独立完成
+SEN-11 GLOBOCAN 交叉验证: 由 globocan_crossval.py 独立完成
   (横断面相关性检验, 结果见 output/tables/globocan_cross_validation.csv, 不入本森林图)。
 
 输入:
@@ -51,7 +51,7 @@ import importlib.util
 import numpy as np
 import pandas as pd
 
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "00_config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)
@@ -60,7 +60,7 @@ np.random.seed(cfg.SEED)  # R-01
 
 COVARIATES = list(cfg.CORE_COVARIATES)  # ["log_gdp", "urban_pct", "pm25_lag10_15"]
 MAIN_SEX = "female"  # 历史主结局 (受筛查/过度诊断干扰大)
-# 稳健主结局 (见 07_fe_adjusted.py 路径 0): male 受筛查干扰小, 结局更干净
+# 稳健主结局 (见 fe_regression.py 路径 0): male 受筛查干扰小, 结局更干净
 ROBUST_MAIN_SEX = "male"
 # 暴露测量可靠性阈值 (与 07 一致)
 EXPOSURE_UNRELIABLE_THRESHOLD = 0.002
@@ -272,7 +272,7 @@ def sen03_outcome_alt(panel_all, rows):
                 "n_obs": 0, "n_countries": 0,
                 "beta": np.nan, "se": np.nan, "ci_lower": np.nan, "ci_upper": np.nan,
                 "p_value": np.nan, "pct_change_per_doubling": np.nan,
-                "status": "failed", "reason": f"缺少 {fname} (先运行 20_outcome_mortality.py)",
+                "status": "failed", "reason": f"缺少 {fname} (先运行 outcome_mortality.py)",
             })
             continue
         alt = pd.read_csv(path)
@@ -459,7 +459,7 @@ def sen10_leave_one_continent(panel_all, rows):
 # SEN-13: 排除暴露测量不可靠国家 (log2 极端杠杆点)
 # =====================================================================
 def _unreliable_iso(panel_all):
-    """识别人口加权暴露接近 0 的国家 (与 07_fe_adjusted.py 同口径)。"""
+    """识别人口加权暴露接近 0 的国家 (与 fe_regression.py 同口径)。"""
     if "pah_lag10_15" not in panel_all.columns:
         return set()
     country_mean = panel_all.groupby("iso3")["pah_lag10_15"].mean()
@@ -496,9 +496,9 @@ def main():
     panel_path = os.path.join(cfg.PANEL_DIR, "panel_covariates.csv")
     exp_path = os.path.join(cfg.EXPOSURE_DIR, "country_exposure_gems.csv")
     if not os.path.isfile(panel_path):
-        raise SystemExit("缺少 panel_covariates.csv, 请先运行 03_build_panel.py")
+        raise SystemExit("缺少 panel_covariates.csv, 请先运行 build_panel.py")
     if not os.path.isfile(exp_path):
-        raise SystemExit("缺少 gems/country_exposure_gems.csv, 请先运行 24_gems_exposure.py")
+        raise SystemExit("缺少 gems/country_exposure_gems.csv, 请先运行 build_exposure.py")
 
     try:
         import linearmodels  # noqa: F401

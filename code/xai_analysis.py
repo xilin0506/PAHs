@@ -1,5 +1,5 @@
 """
-12_xai.py — 可解释性 XAI (分析指南 §6)
+xai_analysis.py — 可解释性 XAI (分析指南 §6)
 
 对 Task 7 选出的最佳 ML 模型 (时间外验证 RMSE 最低) 做预测行为解释:
   SubTask 8.1  SHAP 全局重要性汇总         -> output/tables/shap_values.csv
@@ -36,7 +36,7 @@ warnings.filterwarnings("ignore")
 # ------------------------------------------------------------------ #
 # 加载配置 (importlib, 因文件名以数字开头不能直接 import)
 # ------------------------------------------------------------------ #
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "00_config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)

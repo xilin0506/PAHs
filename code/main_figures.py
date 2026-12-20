@@ -1,5 +1,5 @@
 """
-33_main_figures_compose.py — 合成论文主文图 Main Figure 1 / Main Figure 2 并输出逐 Panel 源数据
+main_figures.py — 合成论文主文图 Main Figure 1 / Main Figure 2 并输出逐 Panel 源数据
 
 依据 `output/PDF图要求清单.md` (从《大框架》PDF §7/§7.3/§9.3 提取)：
 
@@ -43,9 +43,9 @@ def _load_module(name, path):
     return mod
 
 
-cfg = _load_module("cfg", os.path.join(_BASE, "00_config.py"))
-mlm = _load_module("mlm", os.path.join(_BASE, "11_ml_models.py"))  # CONTINENT_MAP / make_pipeline
-fe07 = _load_module("fe07", os.path.join(_BASE, "07_fe_adjusted.py"))  # rcs_basis
+cfg = _load_module("cfg", os.path.join(_BASE, "config.py"))
+mlm = _load_module("mlm", os.path.join(_BASE, "ml_models.py"))  # CONTINENT_MAP / make_pipeline
+fe07 = _load_module("fe07", os.path.join(_BASE, "fe_regression.py"))  # rcs_basis
 
 np.random.seed(cfg.SEED)
 warnings.filterwarnings("ignore")
@@ -389,7 +389,7 @@ def mf2_panel_a_folds():
 def reconstruct_shap():
     """直接从缓存模型取 X_train (保留建模时的旧 log2_pah), 用稳定列匹配回 iso3/year/sex。
 
-    `shap_values_detail.csv` 由 12_xai.py 依 `X_cached.iloc[explain_idx]` 生成, 因此特征值
+    `shap_values_detail.csv` 由 xai_analysis.py 依 `X_cached.iloc[explain_idx]` 生成, 因此特征值
     必须取缓存对象里的 X_train (建模后若重算过 log2_pah, 面板值会与缓存不一致)。其余与缓存
     一致的列用作 join key 还原样本标识。"""
     import joblib
@@ -528,7 +528,7 @@ def _load_rcs_helper():
     """动态加载 29_figures_v2 的 rcs_dose, 保证三口径 RCS 与 Figure3 同源。"""
     import importlib.util
     base = os.path.dirname(os.path.abspath(__file__))
-    spec = importlib.util.spec_from_file_location("_fig29", os.path.join(base, "29_figures_v2.py"))
+    spec = importlib.util.spec_from_file_location("_fig29", os.path.join(base, "exploratory_figures.py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

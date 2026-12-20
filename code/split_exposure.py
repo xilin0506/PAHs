@@ -1,5 +1,5 @@
 """
-25_gems_exposure_split.py — 将 GEMS 40 种 PAH 拆为三套「TEF 加权」暴露
+split_exposure.py — 将 GEMS 40 种 PAH 拆为三套「TEF 加权」暴露
 
 背景:
   三套并列暴露, 全部按毒性当量(TEF)加权 (甲基借用母体 TEF, 见 §6.1):
@@ -9,7 +9,7 @@
 
 输入:
   output/gems/country_exposure_gems_compound.csv  (单化合物长表, 40 种)
-  GEMS_31种PAHs_BaP加权参数_甲状腺癌研究.xlsx    (40 种英文名 + TEF)
+  GEMS_TEF_weights_BaPeq_40compounds.xlsx    (40 种英文名 + TEF)
 输出:
   output/gems/country_exposure_gems.csv          (非甲基 30 种 BaP_eq: 列 bap_eq_gems)
   output/gems/country_exposure_methyl.csv        (甲基 10 种 BaP_eq: 列 bap_eq_methyl)

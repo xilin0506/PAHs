@@ -1,5 +1,5 @@
 """
-08_download_who_uhc.py — 从 WHO GHO API 下载 UHC 服务覆盖指数
+download_uhc.py — 从 WHO GHO API 下载 UHC 服务覆盖指数
 
 项目代号: PAH_THYROID_2026
 指标: UHC_INDEX_REPORTED (Universal Health Coverage service coverage index, 0-100)

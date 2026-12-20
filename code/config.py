@@ -1,5 +1,5 @@
 """
-00_config.py — 全局配置与常量
+config.py — 全局配置与常量
 项目代号: PAH_THYROID_2026
 遵循分析指南 R-01: 固定随机种子。
 """
@@ -27,7 +27,7 @@ PANEL_DIR = os.path.join(DERIVED_DIR, "panel")
 IHME_CSV = os.path.join(RAW_DIR, "ihme", "incidence",
                         "IHME-GBD_2023_DATA-c437ee83-1.csv")
 TEF_XLSX = os.path.join(RAW_DIR, "gems", "tef",
-                        "GEMS_31种PAHs_BaP加权参数_甲状腺癌研究.xlsx")
+                        "GEMS_TEF_weights_BaPeq_40compounds.xlsx")
 GEMS_CSV_DIR = os.path.join(RAW_DIR, "gems", "csv")
 GLOBOCAN_CSV = {
     "male": os.path.join(RAW_DIR, "globocan", "dataset-asr-inc-males-in-2024-thyroid.csv"),
@@ -107,7 +107,7 @@ ML_MODELS = {
 
 # ---- 大洲映射 (地区外验证 LeaveOneGroupOut; PDF §5.3) ----
 # ISO3 -> continent; 覆盖主要分析国家, 未列出者归 "Other"
-CONTINENT_MAP_FILE = None  # 由 11_ml_models.py 内置字典处理
+CONTINENT_MAP_FILE = None  # 由 ml_models.py 内置字典处理
 
 # ---- 小国阈值 (SEN-05) ----
 SMALL_COUNTRY_POP_THRESHOLD = 1_000_000  # 人口 < 100 万剔除 (需人口数据; 无则按面板国家近似)

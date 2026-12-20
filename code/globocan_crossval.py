@@ -1,5 +1,5 @@
 """
-21_globocan_crossval.py — SEN-11 GLOBOCAN 甲状腺癌 ASR 与 GBD ASIR 交叉验证
+globocan_crossval.py — SEN-11 GLOBOCAN 甲状腺癌 ASR 与 GBD ASIR 交叉验证
 
 目的: 用独立数据源 (IARC GLOBOCAN 2022) 的甲状腺癌年龄标化发病率 (ASR World),
       与本研究使用的 IHME GBD 2023 甲状腺癌 ASIR 做横断面一致性检验,
@@ -20,7 +20,7 @@ import importlib.util
 import numpy as np
 import pandas as pd
 
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "00_config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)

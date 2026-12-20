@@ -1,5 +1,5 @@
 """
-11_ml_models.py — 机器学习协议 (分析指南 §5)
+ml_models.py — 机器学习协议 (分析指南 §5)
 
 目标: 用 5 个 ML 模型预测 log(ASIR), 并用三种"外验证"评估泛化:
   (1) Nested GroupKFold (外 5 / 内 3) —— 国家分组, 内层 GridSearchCV 调参
@@ -47,7 +47,7 @@ warnings.filterwarnings("ignore")
 # ------------------------------------------------------------------ #
 # 加载配置 (importlib, 因文件名以数字开头不能直接 import)
 # ------------------------------------------------------------------ #
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "00_config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)
@@ -292,7 +292,7 @@ def main():
     cfg.ensure_dirs()
     path = os.path.join(cfg.PANEL_DIR, "panel_covariates.csv")
     if not os.path.isfile(path):
-        raise SystemExit("缺少 panel_covariates.csv, 请先运行 03_build_panel.py")
+        raise SystemExit("缺少 panel_covariates.csv, 请先运行 build_panel.py")
     panel = pd.read_csv(path)
 
     # -------- SubTask 7.1: 特征矩阵构建 --------

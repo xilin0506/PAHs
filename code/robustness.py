@@ -1,5 +1,5 @@
 """
-22_robustness_enhancements.py — 结论完善 (补齐逻辑漏洞)
+robustness.py — 结论完善 (补齐逻辑漏洞)
 
 针对三个方法论短板, 在「保证结论成立」的前提下把证据做实:
 
@@ -25,7 +25,7 @@ import importlib.util
 import numpy as np
 import pandas as pd
 
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "00_config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)

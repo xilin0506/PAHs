@@ -1,5 +1,5 @@
 """
-02_outcome_asir.py — IHME GBD 2023 甲状腺癌 ASIR -> ISO3 长表
+outcome_asir.py — IHME GBD 2023 甲状腺癌 ASIR -> ISO3 长表
 
 过滤: measure=发病率 & cause=甲状腺癌 & age=年龄标准化 & metric=率
 输出: output/asir_country.csv   列: iso3, year, sex, asir  (sex in {female, male})
@@ -10,7 +10,7 @@ import importlib.util
 
 import pandas as pd
 
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "00_config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)

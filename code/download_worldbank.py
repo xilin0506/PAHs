@@ -1,5 +1,5 @@
 """
-06_download_worldbank.py — 从 World Bank 官方 API 下载协变量面板数据
+download_worldbank.py — 从 World Bank 官方 API 下载协变量面板数据
 
 项目代号: PAH_THYROID_2026
 用途: 补齐分析指南 §1 的宏观协变量 (人均GDP-PPP恒定价 / 城市人口比例 / PM2.5)。

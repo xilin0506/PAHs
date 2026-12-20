@@ -1,4 +1,4 @@
-# GEMS 原始排放 CSV 体积约 4 GB, 不入 git; 用 code/23_gems_download.py 或
+# GEMS 原始排放 CSV 体积约 4 GB, 不入 git; 用 code/download_gems.py 或
 # data/raw/gems/download_files.sh 重新下载
 data/raw/gems/csv/
 data/raw/gems/zips/

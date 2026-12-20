@@ -1,5 +1,5 @@
 """
-03_build_panel.py — 暴露变换 + 滞后窗口 + 合并主分析面板
+build_panel.py — 暴露变换 + 滞后窗口 + 合并主分析面板
 
 Step 3-4 (分析指南):
   - 主暴露 = 人口加权毒性当量 bap_eq_pw (PW_BaP_eq); 单一 BaP bap_only_pw 保留供 SEN-04
@@ -19,7 +19,7 @@ import importlib.util
 import numpy as np
 import pandas as pd
 
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "00_config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)
@@ -140,7 +140,7 @@ def main():
                 extra_cols.append(out_col)
     else:
         print("[info] 未找到 worldbank_covariates.csv, 跳过协变量合并 "
-              "(先运行 06_download_worldbank.py)")
+              "(先运行 download_worldbank.py)")
 
     # ---- 合并 WHO UHC 服务覆盖指数 (若已下载) ----
     uhc_path = os.path.join(cfg.COVARIATE_DIR, "who_uhc.csv")

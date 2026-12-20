@@ -1,5 +1,5 @@
 """
-28_joint_regression.py — 非甲基 BaP_eq 与甲基 methyl_total 的联合(互校正)分析
+joint_regression.py — 非甲基 BaP_eq 与甲基 methyl_total 的联合(互校正)分析
 
 目的: 检验两类 PAH (非甲基/母体 vs 甲基) 在互相校正后是否各自独立贡献于甲状腺癌发病。
 模型: log(ASIR) = β1·log2_pah + β2·log2_methyl + γ·协变量 + 国家FE + 年份FE + ε
@@ -21,7 +21,7 @@ import pandas as pd
 
 _BASE = os.path.dirname(os.path.abspath(__file__))
 
-_cfg_path = os.path.join(_BASE, "00_config.py")
+_cfg_path = os.path.join(_BASE, "config.py")
 _cfg_spec = importlib.util.spec_from_file_location("_cfg", _cfg_path)
 cfg = importlib.util.module_from_spec(_cfg_spec)
 _cfg_spec.loader.exec_module(cfg)

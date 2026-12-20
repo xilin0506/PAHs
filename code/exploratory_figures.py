@@ -1,5 +1,5 @@
 """
-29_figures_v2.py — 重画核心图 (体现时间轴 + 甲基/非甲基两套数据对比)
+exploratory_figures.py — 重画核心图 (体现时间轴 + 甲基/非甲基两套数据对比)
 
 生成:
   Figure_trend_nonmethyl_vs_methyl.png   全球年度排放总量 1980-2021 (非甲基 BaP_eq vs 甲基求和)
@@ -24,12 +24,12 @@ matplotlib.rcParams["axes.unicode_minus"] = False
 
 _BASE = os.path.dirname(os.path.abspath(__file__))
 
-_cfg_path = os.path.join(_BASE, "00_config.py")
+_cfg_path = os.path.join(_BASE, "config.py")
 _cfg_spec = importlib.util.spec_from_file_location("_cfg", _cfg_path)
 cfg = importlib.util.module_from_spec(_cfg_spec)
 _cfg_spec.loader.exec_module(cfg)
 
-_fe07_path = os.path.join(_BASE, "07_fe_adjusted.py")
+_fe07_path = os.path.join(_BASE, "fe_regression.py")
 _fe07_spec = importlib.util.spec_from_file_location("_fe07", _fe07_path)
 fe07 = importlib.util.module_from_spec(_fe07_spec)
 _fe07_spec.loader.exec_module(fe07)

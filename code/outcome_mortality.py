@@ -1,5 +1,5 @@
 """
-20_outcome_mortality.py — GBD 2023 甲状腺癌死亡率(Deaths)/DALY -> ISO3 长表
+outcome_mortality.py — GBD 2023 甲状腺癌死亡率(Deaths)/DALY -> ISO3 长表
 
 读取用户手动下载的 GBD Deaths / DALYs 分性别文件, 转成与 asir_country.csv 同构的长表,
 用于 SEN-03 结局替代敏感性。
@@ -9,7 +9,7 @@
   IHME-GBD_2023_DATA-333f68ba-1/...csv  Deaths  Female
   IHME-GBD_2023_DATA-1638738b-1/...csv  DALYs   Male
   IHME-GBD_2023_DATA-c2a7d668-1/...csv  DALYs   Female
-ISO3 映射: 复用 02_outcome_asir.py 的中文国名 CN2ISO3 (location_id 在不同 measure 间一致)。
+ISO3 映射: 复用 outcome_asir.py 的中文国名 CN2ISO3 (location_id 在不同 measure 间一致)。
 
 输出:
   output/asmr_country.csv  列: iso3, year, sex, asmr      (死亡率, 每10万)
@@ -20,13 +20,13 @@ import importlib.util
 
 import pandas as pd
 
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "00_config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)
 
-# 复用 02_outcome_asir.py 的 CN2ISO3
-_asir_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "02_outcome_asir.py")
+# 复用 outcome_asir.py 的 CN2ISO3
+_asir_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outcome_asir.py")
 _spec2 = importlib.util.spec_from_file_location("_asir_mod", _asir_path)
 _asir_mod = importlib.util.module_from_spec(_spec2)
 _spec2.loader.exec_module(_asir_mod)

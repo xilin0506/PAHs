@@ -24,7 +24,7 @@
 
 ## 3. Rationale and Ethics
 
-**Input variables (8, whitelist-locked in `code/00_config.py`):** log₂-transformed lagged PAH BaP-equivalent emissions (`log2_pah`, lag 10–15 years, country-level total Mg); per-capita GDP-PPP (`log_gdp`); urbanisation share (`urban_pct`); lagged ambient PM2.5 (`pm25_lag10_15`); UHC service-coverage index (`uhc_index`); overweight prevalence (`overweight_rate`); calendar `year`; sex indicator (`sex_female`). Identifiers and the outcome (`iso3`, `country_name`, `cases`, `asir`) are hard-blacklisted from the feature set.
+**Input variables (8, whitelist-locked in `code/config.py`):** log₂-transformed lagged PAH BaP-equivalent emissions (`log2_pah`, lag 10–15 years, country-level total Mg); per-capita GDP-PPP (`log_gdp`); urbanisation share (`urban_pct`); lagged ambient PM2.5 (`pm25_lag10_15`); UHC service-coverage index (`uhc_index`); overweight prevalence (`overweight_rate`); calendar `year`; sex indicator (`sex_female`). Identifiers and the outcome (`iso3`, `country_name`, `cases`, `asir`) are hard-blacklisted from the feature set.
 
 **Output variable:** log thyroid-cancer ASIR (`log_asir`) per country-year-sex.
 
@@ -38,7 +38,7 @@
 - **Where the code is made available:** **GitHub — https://github.com/xilin0506/PAHs** (analysis pipeline `code/`, reproduction guide `docs/REPRODUCTION.md`, pinned `requirements.txt`, dataset introduction `data/README.md`).
 - **Benchmarks vs. state of the art:** No external ML benchmark applies to this domain problem. Equivalently, we benchmark: (i) 5 model families against each other under 3 identical validation protocols (Supplementary Table ML2); (ii) the panel fixed-effects regression as the statistical baseline (main text Table 2); (iii) the best model (MLP) is reported per validation scheme so reviewers can compare like-for-like.
 - **☑ Scripts sufficient to reproduce the findings:** Yes — the full chain (exposure aggregation → outcome processing → panel build → FE regression → ML → XAI → sensitivity → main figures) is included, with numeric checkpoints (§14 of `docs/REPRODUCTION.md`, e.g. panel = 8,624 rows/196 countries; female adjusted β = 0.1135; MLP temporal R² = 0.811, RMSE = 0.380; fixed seed 20260731). The assembled supplementary materials are provided as final files under `supplement/`.
-- **☑ Software implementation trainable/testable with new data:** Yes — the pipeline is file-driven: replacing the files in `data/raw/` (e.g., an updated GEMS release or GBD round) and re-running the numbered scripts regenerates features (`03_build_panel.py`), retrains and re-validates all models (`11_ml_models.py`), and re-computes explanations (`12_xai.py`) without code changes.
+- **☑ Software implementation trainable/testable with new data:** Yes — the pipeline is file-driven: replacing the files in `data/raw/` (e.g., an updated GEMS release or GBD round) and re-running the numbered scripts regenerates features (`build_panel.py`), retrains and re-validates all models (`ml_models.py`), and re-computes explanations (`xai_analysis.py`) without code changes.
 
 ## 5. Data
 
@@ -59,7 +59,7 @@
 
 ### 5.2 Data Cleaning
 
-- **Where described:** manuscript Methods (Data sources & exposure construction) and, in code, `code/02_outcome_asir.py` (outcome filters: incidence/age-standardised/rate; Chinese-to-ISO3 country mapping), `code/03_build_panel.py` (lag windows, log transforms, merging), with the full chain documented in `docs/REPRODUCTION.md`.
+- **Where described:** manuscript Methods (Data sources & exposure construction) and, in code, `code/outcome_asir.py` (outcome filters: incidence/age-standardised/rate; Chinese-to-ISO3 country mapping), `code/build_panel.py` (lag windows, log transforms, merging), with the full chain documented in `docs/REPRODUCTION.md`.
 - **How much data was removed:** from 8,976 candidate country-year-sex rows (204 countries × 22 years × 2 sexes), 382 rows (4.3%) lacking either the outcome or exposure were dropped, leaving the analysis panel of 8,624 rows (196 countries). No imputation of the outcome or exposure; covariate gaps were not used to drop rows.
 - **Multi-source combination issues:** all sources were harmonised to ISO3 country codes (including a Chinese-name mapping for the IHME file), years aligned to the analysis window with explicit lag construction (t−15…t−10 means), units checked (Mg emissions; rates per 100,000), and merge completeness documented row-by-row in `coverage_matrix.csv` (5,060 country-years with has_pah/has_asir/has_covariates flags).
 

@@ -1,5 +1,5 @@
 ﻿"""
-23_gems_download.py — 从 GEMS 下载 40 种 PAH 国家级 CSV 并解压
+download_gems.py — 从 GEMS 下载 40 种 PAH 国家级 CSV 并解压
 
 机制 (GEMS 新版下载接口):
   POST https://gems.sustech.edu.cn/cms/file/v2/downloadZip
@@ -12,8 +12,8 @@
   - 最后一行:  /cms/file/wget/record?...&ids=id1,id2,...  (有序, 与上面一一对应)
 
 用法:
-  python 23_gems_download.py --test [fileId]   # 只下载单个/指定 fileId, 打印 zip 内容与 CSV 表头
-  python 23_gems_download.py                   # 分批下载全部 1680 个文件并解压
+  python download_gems.py --test [fileId]   # 只下载单个/指定 fileId, 打印 zip 内容与 CSV 表头
+  python download_gems.py                   # 分批下载全部 1680 个文件并解压
 """
 import os
 import re

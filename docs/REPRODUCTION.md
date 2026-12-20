@@ -6,7 +6,7 @@ steps below in order.
 
 - All paths are relative to the repository root.
 - Run scripts as `python code/<script>.py` with the repository root as working directory.
-- The random seed is fixed at `20260731` (`code/00_config.py`); no manual setup needed.
+- The random seed is fixed at `20260731` (`code/config.py`); no manual setup needed.
 
 ---
 
@@ -18,7 +18,7 @@ steps below in order.
 | B. Fast track (recommended) | Already-aggregated `data/derived/exposure/*.csv`, `data/derived/outcome/asir_country.csv`, covariate CSVs | Steps 4–10 | Reproduce statistics, ML and figures |
 
 > Mode B: to fully reproduce the sensitivity forest plot (SEN-03), also run Step 2
-> (`20_outcome_mortality.py`) first; the two corresponding entries are skipped if the
+> (`outcome_mortality.py`) first; the two corresponding entries are skipped if the
 > files are absent.
 
 ## 1. Software environment
@@ -47,15 +47,15 @@ python -m pip install -r requirements.txt
 ## 3. Step 1 — Exposure construction
 
 ```bash
-python code/23_gems_download.py      # optional: re-download the 1,680 GEMS CSVs (token required)
-python code/24_gems_exposure.py      # aggregate + TEF-weight
-python code/25_gems_exposure_split.py
+python code/download_gems.py      # optional: re-download the 1,680 GEMS CSVs (token required)
+python code/build_exposure.py      # aggregate + TEF-weight
+python code/split_exposure.py
 ```
 
 | Script | Input | Output | Checkpoint |
 |---|---|---|---|
-| 24 | `data/raw/gems/csv/*`, TEF xlsx | `data/derived/exposure/country_exposure_gems.csv` (9,324 rows = 222 countries × 42 years); `…_compound.csv` (372,960 rows = 222 × 42 × 40) | 40 unique compounds; each 9,324 rows with `sum(emission) > 0` |
-| 25 | compound-level table | `country_exposure_methyl.csv`, `country_exposure_all40.csv` | 9,324 rows each, 222 countries |
+| `build_exposure.py` | `data/raw/gems/csv/*`, TEF xlsx | `data/derived/exposure/country_exposure_gems.csv` (9,324 rows = 222 countries × 42 years); `…_compound.csv` (372,960 rows = 222 × 42 × 40) | 40 unique compounds; each 9,324 rows with `sum(emission) > 0` |
+| `split_exposure.py` | compound-level table | `country_exposure_methyl.csv`, `country_exposure_all40.csv` | 9,324 rows each, 222 countries |
 
 > Exposure definition: `BaP_eq[c,t] = Σ_i E_i[c,t] × TEF_i`, total emissions in Mg.
 > TEFs are the "recommended BaP weights" from the weight table; methylated PAHs inherit
@@ -64,8 +64,8 @@ python code/25_gems_exposure_split.py
 ## 4. Step 2 — Outcomes
 
 ```bash
-python code/02_outcome_asir.py
-python code/20_outcome_mortality.py   # SEN-03 only
+python code/outcome_asir.py
+python code/outcome_mortality.py   # SEN-03 only
 ```
 
 | Output | Checkpoint |
@@ -77,8 +77,8 @@ python code/20_outcome_mortality.py   # SEN-03 only
 ## 5. Step 3 — Covariates
 
 ```bash
-python code/06_download_worldbank.py  # → data/derived/covariates/worldbank_covariates.csv
-python code/08_download_who_uhc.py    # → data/derived/covariates/who_uhc.csv
+python code/download_worldbank.py  # → data/derived/covariates/worldbank_covariates.csv
+python code/download_uhc.py    # → data/derived/covariates/who_uhc.csv
 ```
 
 Skip if the CSVs are already present (both files ship with the repository).
@@ -86,7 +86,7 @@ Skip if the CSVs are already present (both files ship with the repository).
 ## 6. Step 4 — Main panel
 
 ```bash
-python code/03_build_panel.py
+python code/build_panel.py
 ```
 
 | Output | Checkpoint |
@@ -102,7 +102,7 @@ analogous `bap_only_*`, `methyl_*`, `all40_*`; covariates `log_gdp`, `urban_pct`
 ## 7. Step 5 — Main analysis: fixed effects + RCS
 
 ```bash
-python code/07_fe_adjusted.py
+python code/fe_regression.py
 ```
 
 Outputs: `table_s8_fe_main_results.csv` (unadjusted FE), `table_s9_fe_adjusted_results.csv`
@@ -117,7 +117,7 @@ male β = 0.0806 (p = 0.002).
 ## 8. Step 6 — Machine learning
 
 ```bash
-python code/11_ml_models.py
+python code/ml_models.py
 ```
 
 | Output | Checkpoint |
@@ -133,7 +133,7 @@ feature set; scalers fit within training folds only; outer 5-fold GroupKFold, in
 ## 9. Step 7 — Explainable AI
 
 ```bash
-python code/12_xai.py
+python code/xai_analysis.py
 ```
 
 Outputs: `shap_values.csv` (global mean |SHAP|), `shap_values_detail.csv`,
@@ -143,12 +143,12 @@ Outputs: `shap_values.csv` (global mean |SHAP|), `shap_values_detail.csv`,
 ## 10. Step 8 — Sensitivity analyses
 
 ```bash
-python code/13_sensitivity.py
-python code/22_robustness_enhancements.py
-python code/21_globocan_crossval.py       # external GLOBOCAN 2024 cross-validation (SEN-11)
-python code/26_methyl_regression.py       # methylated-PAH parallel exposure
-python code/27_all40_regression.py        # 40-compound total parallel exposure
-python code/28_joint_regression.py        # mutual adjustment + collinearity diagnostics
+python code/sensitivity.py
+python code/robustness.py
+python code/globocan_crossval.py       # external GLOBOCAN 2024 cross-validation (SEN-11)
+python code/methyl_regression.py       # methylated-PAH parallel exposure
+python code/all40_regression.py        # 40-compound total parallel exposure
+python code/joint_regression.py        # mutual adjustment + collinearity diagnostics
 ```
 
 Outputs: `forest_plot_data.csv` (SEN-01…SEN-13), `lag_response_scan.csv`,
@@ -159,12 +159,12 @@ Outputs: `forest_plot_data.csv` (SEN-01…SEN-13), `lag_response_scan.csv`,
 ## 11. Step 9 — Main figures
 
 ```bash
-python code/29_figures_v2.py           # exploratory trend / dose–response figures
-python code/33_main_figures_compose.py # per-panel figures + output/paper_figures/source_data/*.csv
-python code/35_main_figure_compose.py  # final A4 portrait main figure (panels A–G)
+python code/exploratory_figures.py           # exploratory trend / dose–response figures
+python code/main_figures.py # per-panel figures + output/paper_figures/source_data/*.csv
+python code/compose_main_figure.py  # final A4 portrait main figure (panels A–G)
 ```
 
-`35` reads only `output/paper_figures/source_data/`, so **33 must run first**. Final
+`compose_main_figure.py` reads only `output/paper_figures/source_data/`, so **`main_figures.py` must run first**. Final
 outputs: `Main_Figure_A4_Arial.{png,pdf,svg,tiff}`, `Main_Figure_A4_TimesNewRoman.*`,
 and per-panel split files.
 
@@ -206,13 +206,13 @@ After running, check:
 8. Main figure `Main_Figure_A4_Arial.png` has 7 panels (A–G).
 
 If a checkpoint fails, first check: exposure CSVs not overwritten by an older version;
-`00_config.py` `LAG = (10, 15)`; sex labels lower-cased.
+`config.py` `LAG = (10, 15)`; sex labels lower-cased.
 
 ## 15. FAQ
 
 | Symptom | Cause and fix |
 |---|---|
-| `23_gems_download.py` returns 401/403 | GEMS download token expired; obtain a fresh `accesstoken`, `x-device-id` and `Cookie` from the browser network panel after logging in (the shared script ships without credentials) |
-| Map panels missing country borders | `data/raw/naturalearth/ne_110m_admin_0_countries.shp` missing; `33`/`35` depend on it |
+| `download_gems.py` returns 401/403 | GEMS download token expired; obtain a fresh `accesstoken`, `x-device-id` and `Cookie` from the browser network panel after logging in (the shared script ships without credentials) |
+| Map panels missing country borders | `data/raw/naturalearth/ne_110m_admin_0_countries.shp` missing; `main_figures.py` / `compose_main_figure.py` depend on it |
 | PDF fonts substituted | Ensure `pdf.fonttype=42` and Arial available |
 | ML ranking differs from the paper | Under country-grouped CV XGBoost/LightGBM beat MLP; under the temporal hold-out MLP wins — expected, see Supplementary Table ML2 notes |

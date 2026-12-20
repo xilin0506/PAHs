@@ -1,5 +1,5 @@
 """
-07_fe_adjusted.py — 协变量校正的双向固定效应回归 + RCS 非线性主分析 + UHC 分层校正
+fe_regression.py — 协变量校正的双向固定效应回归 + RCS 非线性主分析 + UHC 分层校正
 (分析指南 第4节 完整式, 修订版)
 
 修订说明 (路径 1 + 3, 增补「male 稳健主结局」):
@@ -22,7 +22,7 @@
 模型 (双向固定效应, 国家聚类 SE):
   log(ASIR[c,t,s]) = beta*log2(PAH[c,t]) + gamma*X[c,t] + alpha[c] + delta[t] + eps
 
-输入: output/panel_covariates.csv (由 03_build_panel.py 生成)
+输入: output/panel_covariates.csv (由 build_panel.py 生成)
 输出:
   - output/tables/table_s9_fe_adjusted_results.csv  (crude / adjusted / adjusted_obesity)
   - output/tables/table_s10_rcs_nonlinearity.csv     (RCS 总体关联 + 非线性联合检验)
@@ -37,7 +37,7 @@ import importlib.util
 import numpy as np
 import pandas as pd
 
-_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "00_config.py")
+_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.py")
 _spec = importlib.util.spec_from_file_location("cfg", _CFG_PATH)
 cfg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cfg)
@@ -148,8 +148,8 @@ def _joint_wald(res, coeffs):
 
 
 def _load_continent_map():
-    """从 11_ml_models.py 动态载入 CONTINENT_MAP (ISO3 -> 大洲), 地区异质性分析用。"""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "11_ml_models.py")
+    """从 ml_models.py 动态载入 CONTINENT_MAP (ISO3 -> 大洲), 地区异质性分析用。"""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ml_models.py")
     spec = importlib.util.spec_from_file_location("_ml_models", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -162,7 +162,7 @@ def main():
     if not os.path.isfile(path):
         raise SystemExit(
             "缺少 panel_covariates.csv。请先运行:\n"
-            "  06_download_worldbank.py  然后  03_build_panel.py"
+            "  download_worldbank.py  然后  build_panel.py"
         )
     panel = pd.read_csv(path)
 

@@ -1,5 +1,5 @@
 """
-35_main_figure_compose.py — 合成论文主文图 (7-panel, A4 纵向, 仅保留「40 种总 PAH」口径)
+compose_main_figure.py — 合成论文主文图 (7-panel, A4 纵向, 仅保留「40 种总 PAH」口径)
 
 依据用户初稿要求 (参考图 Main Figure 1/2 合并):
   - 版面: A4 纵向 (210×297 mm), 7 个 panel 自上而下布局
@@ -41,7 +41,7 @@ def _load_module(name, path):
     return mod
 
 
-cfg = _load_module("cfg", os.path.join(_BASE, "00_config.py"))
+cfg = _load_module("cfg", os.path.join(_BASE, "config.py"))
 
 np.random.seed(cfg.SEED)
 warnings.filterwarnings("ignore")

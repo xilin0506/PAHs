@@ -1,9 +1,9 @@
 """
-24_gems_exposure.py — GEMS 40 种 PAH 国家级排放聚合 + BaP 毒性当量加权
+build_exposure.py — GEMS 40 种 PAH 国家级排放聚合 + BaP 毒性当量加权
 
 输入:
   output/gems/csv/GEMS_{Compound}_{year}.csv   (1680 个, 部门级排放, 单位 Mg)
-  GEMS_31种PAHs_BaP加权参数_甲状腺癌研究.xlsx     (40 种化合物 推荐BaP权重)
+  GEMS_TEF_weights_BaPeq_40compounds.xlsx     (40 种化合物 推荐BaP权重)
 
 输出:
   output/gems/country_exposure_gems.csv
