@@ -1,0 +1,9 @@
+﻿Rank,Feature,Code,Mean |SHAP| (log ASIR units),Relative importance (%),Mean feature value,Direction of effect
+1,Sex (female),sex_female,0.5541094214433238,30.308053825956605,0.47,Positive
+2,UHC service coverage index,uhc_index,0.3860371861680313,21.115027762433098,61.035,Positive
+3,log(GDP per capita),log_gdp,0.2384265531077349,13.041187399961318,9.384157896139918,Positive
+4,Adult overweight prevalence,overweight_rate,0.1922856696827316,10.517425261466034,44.66785,Negative
+5,Urban population (%),urban_pct,0.1539403595265951,8.420056620525036,56.70732757706749,Negative
+6,"PM2.5, lag10-15",pm25_lag10_15,0.1316558002872583,7.201160866768898,27.038570075615,Positive
+7,log2(PAH BaP-eq),log2_pah,0.1265175697969878,6.920115715319117,3.677248913347999,Non-monotonic / weak
+8,Calendar year,year,0.045285448981534,2.476972547569884,2007.9625,Positive

@@ -1,0 +1,41 @@
+﻿No.,Compound,Abbreviation,CAS No.,TEF,Reference,Basis / note
+1,Naphthalene,NAP,91-20-3,0.001,[1],Nisbet-LaGoy TEF
+2,Acenaphthylene,ACY,208-96-8,0.001,[1],Nisbet-LaGoy TEF
+3,Acenaphthene,ACE,83-32-9,0.001,[1],Nisbet-LaGoy TEF
+4,Fluorene,FLO,86-73-7,0.001,[1],Nisbet-LaGoy TEF
+5,Phenanthrene,PHE,85-01-8,0.001,[1],Nisbet-LaGoy TEF
+6,Anthracene,ANT,120-12-7,0.01,[1],Nisbet-LaGoy TEF
+7,Fluoranthene,FLA,206-44-0,0.001,[1],Nisbet-LaGoy TEF
+8,Pyrene,PYR,129-00-0,0.001,[1],Nisbet-LaGoy TEF
+9,Benz(a)anthracene,BaA,56-55-3,0.1,[1],Nisbet-LaGoy TEF
+10,Chrysene,CHR,218-01-9,0.01,[1],Nisbet-LaGoy TEF
+11,Benzo(b)fluoranthene,BbF,205-99-2,0.1,[1],Nisbet-LaGoy TEF
+12,Benzo(k)fluoranthene,BkF,207-08-9,0.1,[1],Nisbet-LaGoy TEF
+13,Benzo(a)pyrene,BaP,50-32-8,1.0,[1],Reference compound (TEF = 1.0 by definition)
+14,"Indeno(1,2,3-cd)pyrene",IcdP,193-39-5,0.1,[1],Nisbet-LaGoy TEF
+15,"Dibenz(a,h)anthracene",DahA,53-70-3,1.0,"[1,2]",Nisbet-LaGoy / Malcolm TEF
+16,"Benzo(g,h,i)perylene",BghiP,191-24-2,0.01,[1],Nisbet-LaGoy TEF
+17,"Benzo(g,h,i)fluoranthene",BghiF,203-12-3,0.001,[4],Structural analogue (read-across)
+18,"Cyclopenta(c,d)pyrene",CcdP,27208-37-3,0.1,"[2,3]",Malcolm / OEHHA commonly used TEF
+19,Benzo(c)phenanthrene,BcP,195-19-7,0.1,[4],Structural analogue; within literature range
+20,Retene,RET,483-65-8,0.001,[4],Structural analogue (read-across)
+21,Benzo(a)fluoranthene,BaF,203-33-8,0.1,"[3,4]",Extrapolated from benzofluoranthene congeners
+22,Benzo(j)fluoranthene,BjF,205-82-3,0.1,"[3,4]",OEHHA / congener-based TEF
+23,Benzo(e)pyrene,BeP,192-97-2,0.01,[2],Malcolm commonly used TEF
+24,Perylene,PER,198-55-0,0.001,[2],Malcolm commonly used TEF
+25,Anthanthrene,AA,191-26-4,0.001,[5],Conservative lower bound (extended TEF table)
+26,Coronene,COR,191-07-1,0.001,[2],Malcolm commonly used TEF
+27,"Dibenzo(a,e)pyrene",DaeP,192-65-4,1.0,[3],OEHHA potency equivalence factor
+28,"Dibenzo(a,h)pyrene",DahP,189-64-0,10.0,[3],OEHHA potency equivalence factor
+29,"Dibenzo(a,i)pyrene",DaiP,189-55-9,10.0,[3],OEHHA potency equivalence factor
+30,"Dibenzo(a,l)pyrene",DalP,191-30-0,10.0,[3],OEHHA potency equivalence factor
+31,1-Methylnaphthalene,1-MeNAP,90-12-0,0.001,[4],Naphthalene / 2-methylnaphthalene analogue
+32,2-Methylnaphthalene,2-MeNAP,91-57-6,0.001,[1],Nisbet-LaGoy extended value
+33,2-Methylfluorene,2-MeFLO,1430-97-3,0.001,[4],Fluorene analogue
+34,1-Methylphenanthrene,1-MePHE,832-69-9,0.001,[4],Phenanthrene analogue
+35,2-Methylphenanthrene,2-MePHE,2531-84-2,0.001,[4],Phenanthrene analogue
+36,3-Methylphenanthrene,3-MePHE,832-71-3,0.001,[4],Phenanthrene analogue
+37,9-Methylphenanthrene,9-MePHE,883-20-5,0.001,[4],Phenanthrene analogue
+38,2-Methylanthracene,2-MeANT,613-12-7,0.01,[4],Anthracene analogue
+39,9-Methylanthracene,9-MeANT,779-02-2,0.01,[4],Anthracene analogue
+40,1-Methylpyrene,1-MePYR,2381-21-7,0.001,[4],Pyrene analogue

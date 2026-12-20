@@ -1,0 +1,7 @@
+﻿Validation scheme,Model,Folds,N test (range),R² (mean ± SD),RMSE (mean ± SD),MAE (mean ± SD),Spearman ρ (mean ± SD)
+Held-out countries (5-fold GroupKFold),XGBoost,5,1558-1584,0.483 ± 0.089,0.634 ± 0.083,0.449 ± 0.034,0.768 ± 0.044
+Held-out countries (5-fold GroupKFold),LightGBM,5,1558-1584,0.488 ± 0.102,0.631 ± 0.091,0.439 ± 0.045,0.762 ± 0.052
+Held-out countries (5-fold GroupKFold),MLP,5,1558-1584,0.250 ± 0.217,0.757 ± 0.111,0.540 ± 0.085,0.687 ± 0.075
+Rolling-origin time CV (3 folds),XGBoost,3,1076-1800,0.775 ± 0.051,0.418 ± 0.044,0.279 ± 0.048,0.906 ± 0.032
+Rolling-origin time CV (3 folds),LightGBM,3,1076-1800,0.771 ± 0.038,0.423 ± 0.029,0.304 ± 0.024,0.889 ± 0.024
+Rolling-origin time CV (3 folds),MLP,3,1076-1800,0.822 ± 0.027,0.373 ± 0.030,0.279 ± 0.022,0.909 ± 0.014

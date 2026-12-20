@@ -1,172 +1,177 @@
-# Data Introduction — 数据总览与说明
+# Data Introduction
 
-本项目研究**全球 PAHs 排放暴露与甲状腺癌年龄标化发病率（ASIR）的关联**（国家-年份-性别面板，2000–2021）。本目录集中管理项目全部数据，与代码（`scripts/`）、结果（`output/`）分离。
+This project studies the association between **global PAH emissions exposure** and
+**thyroid cancer age-standardised incidence rates (ASIR)** in a country-year-sex panel
+(2000–2021). This directory holds all project data, separated from code (`code/`) and
+runtime results (`output/`).
 
 ```text
 data/
-├── raw/                     # 原始数据（外部来源，不再改写）
-│   ├── gems/                # GEMS v8.1 PAH 排放（主暴露来源）
-│   │   ├── csv/             #   1,680 个部门级 CSV（40 化合物 × 42 年，1980–2021）
-│   │   ├── tef/             #   TEF 权重表 xlsx（40 种化合物推荐 BaP 权重）
-│   │   └── download_files.sh#   官方批量下载脚本（需登录 token）
-│   ├── ihme/                # IHME GBD 2023 甲状腺癌结局
-│   │   ├── incidence/       #   发病率 ASIR（主结局）
-│   │   ├── deaths/{male,female}/   # 死亡率（敏感性 SEN-03）
-│   │   └── daly/{male,female}/     # DALY 率（敏感性 SEN-03）
-│   ├── worldbank/           # World Bank WDI 协变量（GDP/城镇化/PM2.5/超重/吸烟）
-│   ├── globocan/            # GLOBOCAN 2024 甲状腺癌 ASR（外部交叉验证 SEN-11）
-│   ├── naturalearth/        # Natural Earth 1:110m 国界 shapefile（地图绘制）
-│   └── clbr_pahs/           # 全球国家/地区 Cl/Br-PAHs 排放资料 + 国家分类（扩展分析）
-├── derived/                 # 脚本生成的中间数据（下游分析统一入口）
-│   ├── exposure/            # 国家级年度 PAH 暴露（4 个 CSV）
-│   ├── outcome/             # 国家级结局长表（ASIR/ASMR/DALY）
-│   ├── covariates/          # 协变量（World Bank、WHO UHC）
-│   ├── panel/               # 主分析面板（panel_covariates.csv 为一切下游分析的入口）
-│   └── clbr/                # Cl/Br-PAH 扩展分析的中间数据
+├── raw/                     # Source data (public, read-only)
+│   ├── gems/                # GEMS v8.1 PAH emissions (main exposure source)
+│   │   ├── csv/             #   1,680 sector-level CSVs (40 compounds × 42 years, 1980–2021) — not in git, re-downloadable
+│   │   ├── tef/             #   TEF weight table (recommended BaP weights for 40 compounds)
+│   │   └── download_files.sh#   official batch-download script (login token required)
+│   ├── ihme/                # IHME GBD 2023 thyroid-cancer outcomes
+│   │   ├── incidence/       #   ASIR (primary outcome)
+│   │   ├── deaths/{male,female}/   # ASMR (sensitivity SEN-03)
+│   │   └── daly/{male,female}/     # DALY rates (sensitivity SEN-03)
+│   ├── worldbank/           # World Bank WDI covariates (GDP, urbanisation, PM2.5, overweight, smoking)
+│   ├── globocan/            # GLOBOCAN 2024 thyroid ASR (external cross-validation, SEN-11)
+│   ├── naturalearth/        # Natural Earth 1:110m country boundaries (mapping)
+│   └── clbr_pahs/           # Global Cl/Br-PAH emissions data + country classification (extension analysis)
+└── derived/                 # Script-generated intermediates (entry point for downstream analyses)
+    ├── exposure/            # Country-year PAH exposure (4 CSVs)
+    ├── outcome/             # Country-year-sex outcome long tables (ASIR/ASMR/DALY)
+    ├── covariates/          # Covariates (World Bank, WHO UHC)
+    ├── panel/               # Main analysis panel (panel_covariates.csv = input to all downstream analyses)
+    └── clbr/                # Cl/Br-PAH extension-analysis intermediates
 ```
-
-> 早期四化合物（EDGAR BaP/BbF/BkF/IcdP）口径数据未包含在本数据包中——最终论文采用 GEMS 40 种 PAH 口径，早期数据与主结果无关。对应旧脚本（`01/04/05/09/10/15–17`）仅供追溯，如需运行须另行下载 EDGAR 数据。
 
 ---
 
-## 1. raw/ — 原始数据
+## 1. raw/ — source data
 
-### 1.1 GEMS PAH 排放（主暴露）
+### 1.1 GEMS PAH emissions (main exposure)
 
-| 项目 | 说明 |
+| Item | Description |
 |---|---|
-| 位置 | `raw/gems/csv/GEMS_<Compound>_<Year>.csv` |
-| 来源 | GEMS v8.1（南方科技大学，https://gems.sustech.edu.cn ） |
-| 内容 | 40 种 PAH 化合物 × 42 年（1980–2021）× 部门级排放，共 1,680 个 CSV |
-| 单位 | Mg（吨）/ 年，按（国家 × 化合物 × 年份 × 部门）逐行 |
-| 用途 | 经 `scripts/24_gems_exposure.py` 按国家-年份-化合物聚合，再用 TEF 加权为 BaP 当量 |
-| 重新下载 | `scripts/23_gems_download.py`（需官网登录 token）或 `data/raw/gems/download_files.sh`（官方批量链接） |
+| Location | `raw/gems/csv/GEMS_<Compound>_<Year>.csv` (not in git — re-download via `code/23_gems_download.py` or `download_files.sh`) |
+| Source | GEMS v8.1 (SUSTech, https://gems.sustech.edu.cn ) |
+| Content | 40 PAH compounds × 42 years (1980–2021) × sector-level emissions; 1,680 CSVs |
+| Units | Mg (tonnes) per year, rows of country × compound × year × sector |
+| Use | Aggregated to country-year-compound by `code/24_gems_exposure.py`, then TEF-weighted to BaP equivalents |
 
-### 1.2 TEF 权重表
+### 1.2 TEF weight table
 
-| 项目 | 说明 |
+| Item | Description |
 |---|---|
-| 位置 | `raw/gems/tef/GEMS_31种PAHs_BaP加权参数_甲状腺癌研究.xlsx` |
-| 内容 | 40 种化合物的推荐 BaP 权重（TEF）、依据与证据等级（Nisbet & LaGoy 1992、Malcolm & Dobson 1994、OEHHA 等）；甲基化 PAH 按母体类似物赋值（0.001 / 0.01） |
-| 用途 | `BaP_eq[c,t] = Σ_i E_i[c,t] × TEF_i`；`scripts/24`、`scripts/25` 读取 |
+| Location | `raw/gems/tef/GEMS_31种PAHs_BaP加权参数_甲状腺癌研究.xlsx` |
+| Content | Recommended BaP weights (TEFs), rationale and evidence grade for 40 compounds (Nisbet & LaGoy 1992, Malcolm & Dobson 1994, OEHHA, etc.); methylated PAHs inherit parent-analogue weights (0.001 / 0.01) |
+| Use | `BaP_eq[c,t] = Σ_i E_i[c,t] × TEF_i`; read by `code/24`, `code/25` |
 
-### 1.3 IHME GBD 2023（结局）
+### 1.3 IHME GBD 2023 (outcomes)
 
-| 子目录 | 文件 | 内容 | 用途 |
+| Subdirectory | File | Content | Use |
 |---|---|---|---|
-| `incidence/` | `IHME-GBD_2023_DATA-c437ee83-1.csv` | 甲状腺癌发病率，年龄标准化率，分性别，204 国 | 主结局 `asir`（`scripts/02_outcome_asir.py`） |
-| `deaths/male/`、`deaths/female/` | `…-371886f2-1.csv`、`…-333f68ba-1.csv` | 死亡率 ASMR | 敏感性 SEN-03 替代结局（`scripts/20_outcome_mortality.py`） |
-| `daly/male/`、`daly/female/` | `…-1638738b-1.csv`、`…-c2a7d668-1.csv` | DALY 率 | 同上 |
+| `incidence/` | `IHME-GBD_2023_DATA-c437ee83-1.csv` | Thyroid-cancer incidence, age-standardised rate, by sex, 204 countries | Primary outcome `asir` (`code/02_outcome_asir.py`) |
+| `deaths/{male,female}/` | `…-371886f2-1.csv`, `…-333f68ba-1.csv` | Mortality (ASMR) | Alternative outcome SEN-03 (`code/20_outcome_mortality.py`) |
+| `daly/{male,female}/` | `…-1638738b-1.csv`, `…-c2a7d668-1.csv` | DALY rates | Same |
 
-- 来源：IHME GBD 2023 结果工具（https://vizhub.healthdata.org/gbd-results/ ）导出。
-- 过滤条件（02 脚本）：`measure=发病率 & cause=甲状腺癌 & age=年龄标准化 & metric=率`，年份限定 2000–2021；中文国名经内置映射表转 ISO3。
+Source: IHME GBD 2023 results tool (https://vizhub.healthdata.org/gbd-results/ ). Filters
+applied by `02`: measure = incidence, cause = thyroid cancer, age = age-standardised,
+metric = rate; years 2000–2021; country names mapped to ISO3.
 
 ### 1.4 World Bank WDI
 
-| 项目 | 说明 |
+| Item | Description |
 |---|---|
-| 位置 | `raw/worldbank/world_bank_data_2025-selected-columns.csv` |
-| 指标 | 人均 GDP-PPP（NY.GDP.PCAP.PP.KD）、城镇化率（SP.URB.TOTL.IN.ZS）、PM2.5（EN.ATM.PM25.MC.M3）、超重率（SH.STA.OWAD.ZS）、吸烟率（SH.PRV.SMOK） |
-| 用途 | 协变量；`scripts/06_download_worldbank.py` 也可直接从 API 重新拉取（生成 `derived/covariates/worldbank_covariates.csv`） |
+| Location | `raw/worldbank/world_bank_data_2025-selected-columns.csv` |
+| Indicators | GDP per capita PPP (NY.GDP.PCAP.PP.KD), urban share (SP.URB.TOTL.IN.ZS), PM2.5 (EN.ATM.PM25.MC.M3), overweight (SH.STA.OWAD.ZS), smoking (SH.PRV.SMOK) |
+| Use | Covariates; `code/06_download_worldbank.py` can also re-fetch from the API |
 
 ### 1.5 WHO UHC
 
-| 项目 | 说明 |
+| Item | Description |
 |---|---|
-| 位置 | `derived/covariates/who_uhc.csv`（由 `scripts/08_download_who_uhc.py` 从 WHO GHO OData API 抓取） |
-| 指标 | `UHC_INDEX_REPORTED`（0–100），稀疏年份（2000/2005/2010/2015/2017/2019/2021…） |
-| 用途 | 仅作分层变量（按国家平均 UHC 中位数分层），不作连续协变量 |
+| Location | `derived/covariates/who_uhc.csv` (fetched by `code/08_download_who_uhc.py` from WHO GHO OData) |
+| Indicator | `UHC_INDEX_REPORTED` (0–100), sparse measurement years |
+| Use | Stratification variable only (median country-average UHC split); not a continuous covariate |
 
-### 1.6 GLOBOCAN 2024（外部交叉验证）
+### 1.6 GLOBOCAN 2024 (external cross-validation)
 
-| 项目 | 说明 |
+| Item | Description |
 |---|---|
-| 位置 | `raw/globocan/dataset-asr-inc-{males,females}-in-2024-thyroid.csv`；另含全癌种 xlsx（参考） |
-| 内容 | 2024 年甲状腺癌年龄标化发病率（ASR，世界标准人口） |
-| 用途 | SEN-11 外部一致性检验（`scripts/21_globocan_crossval.py`） |
+| Location | `raw/globocan/dataset-asr-inc-{males,females}-in-2024-thyroid.csv` |
+| Content | 2024 thyroid-cancer age-standardised rates (world standard population) |
+| Use | SEN-11 external consistency check (`code/21_globocan_crossval.py`) |
 
-### 1.7 Natural Earth 国界
+### 1.7 Natural Earth boundaries
 
-| 项目 | 说明 |
+| Item | Description |
 |---|---|
-| 位置 | `raw/naturalearth/ne_110m_admin_0_countries.{shp,dbf,shx,prj,cpg}` |
-| 来源 | Natural Earth 1:110m Admin 0 – Countries（公有领域） |
-| 用途 | 论文主图世界地图（`scripts/33`、`34`、`35`）；`pyshp`/cartopy 读取 |
+| Location | `raw/naturalearth/ne_110m_admin_0_countries.{shp,dbf,shx,prj,cpg}` |
+| Source | Natural Earth 1:110m Admin 0 – Countries (public domain) |
+| Use | World maps in the main figure (`code/33`, `code/35`) |
 
-### 1.8 Cl/Br-PAHs 排放资料（扩展分析）
+### 1.8 Cl/Br-PAH emissions data (extension analysis)
 
-| 项目 | 说明 |
+| Item | Description |
 |---|---|
-| 位置 | `raw/clbr_pahs/全球各个国家地区CIBrPAHs排放量/`（Figure 3/4 xlsx）、`raw/clbr_pahs/国家分类2021/` |
-| 用途 | Cl/Br-PAH 横截面与滞后扩展分析（`scripts/30`–`32`、`34`），产出见 `derived/clbr/` |
+| Location | `raw/clbr_pahs/全球各个国家地区CIBrPAHs排放量/` (Figure 3/4 workbooks), `raw/clbr_pahs/国家分类2021/` |
+| Use | Cl/Br-PAH cross-sectional and lagged extension analyses (`code/30`–`32`, `34`); outputs in `derived/clbr/` |
 
 ---
 
-## 2. derived/ — 派生数据
+## 2. derived/ — generated data
 
-### 2.1 exposure/（暴露）
+### 2.1 exposure/
 
-| 文件 | 行数 | 生成脚本 | 说明 |
+| File | Rows | Script | Description |
 |---|---|---|---|
-| `country_exposure_gems.csv` | 9,324（222 国 × 42 年） | `24_gems_exposure.py` | **主暴露**：40 种 PAH 按 TEF 加权 BaP-eq 总排放（Mg），列 `bap_eq_gems` |
-| `country_exposure_gems_compound.csv` | 372,960（222 × 42 × 40） | `24_gems_exposure.py` | 逐化合物排放（Table G2 核对用），列 `compound`、`emission` |
-| `country_exposure_methyl.csv` | 9,324 | `25_gems_exposure_split.py` | 甲基 PAH（10 种）TEF 加权，列 `bap_eq_methyl`（平行口径） |
-| `country_exposure_all40.csv` | 9,324 | `25_gems_exposure_split.py` | 40 种合计加权，列 `bap_eq_all40`（平行口径） |
+| `country_exposure_gems.csv` | 9,324 (222 countries × 42 years) | `24_gems_exposure.py` | **Main exposure**: 40-PAH TEF-weighted BaP-eq total emissions (Mg), column `bap_eq_gems` |
+| `country_exposure_gems_compound.csv` | 372,960 (222 × 42 × 40) | `24_gems_exposure.py` | Compound-level emissions (Table G2 verification) |
+| `country_exposure_methyl.csv` | 9,324 | `25_gems_exposure_split.py` | Methylated PAHs (10 compounds) TEF-weighted, column `bap_eq_methyl` |
+| `country_exposure_all40.csv` | 9,324 | `25_gems_exposure_split.py` | 40-compound total, column `bap_eq_all40` |
 
-### 2.2 outcome/（结局）
+### 2.2 outcome/
 
-| 文件 | 行数 | 生成脚本 | 说明 |
+| File | Rows | Script | Description |
 |---|---|---|---|
-| `asir_country.csv` | 8,976（204 国 × 22 年 × 2 性别） | `02_outcome_asir.py` | 甲状腺癌 ASIR（/10 万），`sex ∈ {female, male}` |
-| `asmr_country.csv` | 8,976 | `20_outcome_mortality.py` | ASMR（SEN-03） |
-| `daly_rate_country.csv` | 8,976 | `20_outcome_mortality.py` | DALY 率（SEN-03） |
+| `asir_country.csv` | 8,976 (204 × 22 × 2 sexes) | `02_outcome_asir.py` | Thyroid-cancer ASIR (per 100,000), `sex ∈ {female, male}` |
+| `asmr_country.csv` | 8,976 | `20_outcome_mortality.py` | ASMR (SEN-03) |
+| `daly_rate_country.csv` | 8,976 | `20_outcome_mortality.py` | DALY rate (SEN-03) |
 
-### 2.3 covariates/（协变量）
+### 2.3 covariates/
 
-| 文件 | 生成脚本 | 说明 |
+| File | Script | Description |
 |---|---|---|
-| `worldbank_covariates.csv` | `06_download_worldbank.py` | 国家-年份长表，含 `log_gdp` 等派生列 |
-| `who_uhc.csv` | `08_download_who_uhc.py` | 国家-年份 UHC 指数 |
+| `worldbank_covariates.csv` | `06_download_worldbank.py` | Country-year long table incl. `log_gdp` |
+| `who_uhc.csv` | `08_download_who_uhc.py` | Country-year UHC index |
 
-### 2.4 panel/（主分析面板 — 下游一切分析的入口）
+### 2.4 panel/ — main analysis panel (entry point for all downstream analyses)
 
-| 文件 | 行数 | 列数 | 说明 |
+| File | Rows | Columns | Description |
 |---|---|---|---|
-| `panel_covariates.csv` | **8,624**（196 国 × 22 年 × 2 性别） | 19 | 含暴露（`log2_pah` 等 4 套口径）、结局（`log_asir`）、协变量（`log_gdp`、`urban_pct`、`pm25_lag10_15`、`overweight_rate`、`uhc_index`、`smoking_rate`） |
-| `panel_main.csv` | 8,624 | 10 | 纯分析列（核心 + `log2_bap_only`） |
-| `coverage_matrix.csv` | 5,060（230 国 × 22 年） | 5 | `has_pah/has_asir/has_covariates` 覆盖标记 |
-| `panel_final.parquet` | 8,624 | — | 交付快照（`14_manifest.py`） |
+| `panel_covariates.csv` | **8,624** (196 × 22 × 2) | 19 | Exposure (4 definitions), outcome (`log_asir`), covariates (`log_gdp`, `urban_pct`, `pm25_lag10_15`, `overweight_rate`, `uhc_index`, `smoking_rate`) |
+| `panel_main.csv` | 8,624 | 10 | Analysis columns only |
+| `coverage_matrix.csv` | 5,060 (230 × 22) | 5 | `has_pah/has_asir/has_covariates` coverage flags |
+| `panel_final.parquet` | 8,624 | — | Delivery snapshot (`14_manifest.py`) |
 
-关键派生列（`03_build_panel.py`）：`pah_lag10_15` = t-15…t-10 年均值；`log2_pah = log2(pah+1e-6)`；`log_asir = log(asir+1e-6)`。
+Key derived columns (`03_build_panel.py`): `pah_lag10_15` = mean over t−15…t−10;
+`log2_pah = log2(pah+1e-6)`; `log_asir = log(asir+1e-6)`.
 
-### 2.5 clbr/（扩展分析中间数据）
+### 2.5 clbr/
 
-`clbr_emissions_country.csv`、`clbr_cross_section.csv`、`total_clbr_*` 等 12 个文件，由 `scripts/30`–`32`、`34` 生成，用于 Cl/Br-PAH 扩展分析（不属于论文主结果）。
+12 files (`clbr_emissions_country.csv`, `clbr_cross_section.csv`, `total_clbr_*`, …)
+generated by `code/30`–`32` and `34` for the Cl/Br-PAH extension analysis (not part of
+the paper's main results).
 
 ---
 
-## 3. 数据链总览
+## 3. Data lineage
 
 ```text
 raw/gems/csv ──24──> derived/exposure/country_exposure_gems.csv ─┐
-raw/gems/tef（TEF 权重）                                          │
-raw/ihme/incidence ──02──> derived/outcome/asir_country.csv ──────┼──03──> derived/panel/panel_covariates.csv
-raw/ihme/deaths,daly ──20──> asmr/daly_rate_country.csv           │              │
-raw/worldbank ──06──> derived/covariates/worldbank_covariates.csv ┤              ├─> 07 FE 回归 / 11 ML / 12 XAI
-derived/covariates/who_uhc.csv ───────────────────────────────────┘              ├─> 13/22 敏感性 / 21 GLOBOCAN
-                                                                                  ├─> 33→35 论文主图
-raw/globocan ──21（交叉验证）        raw/naturalearth ──33/34/35（地图）          └─> 36–39 补充材料
+raw/gems/tef (TEF weights)                                       │
+raw/ihme/incidence ──02──> derived/outcome/asir_country.csv ─────┼──03──> derived/panel/panel_covariates.csv
+raw/ihme/deaths,daly ──20──> asmr/daly_rate_country.csv          │              │
+raw/worldbank ──06──> derived/covariates/worldbank_covariates.csv┤              ├─> 07 FE regression / 11 ML / 12 XAI
+derived/covariates/who_uhc.csv ──────────────────────────────────┘              ├─> 13/22 sensitivity / 21 GLOBOCAN
+                                                                                ├─> 33→35 main figures
+raw/globocan ──21 (cross-validation)   raw/naturalearth ──33/35 (maps)          └─> supplement/ (final files)
 ```
 
-## 4. 校验基准（复现核对用）
+## 4. Validation benchmarks
 
-| 数据 | 校验点 |
+| Dataset | Checkpoint |
 |---|---|
-| `country_exposure_gems_compound.csv` | 372,960 行；40 化合物；222 国 |
-| `country_exposure_gems.csv` | 9,324 行 |
-| `asir_country.csv` | 8,976 行；204 国；22 年；2 性别 |
-| `panel_covariates.csv` | 8,624 行；196 国 |
-| `coverage_matrix.csv` | 5,060 行 |
-| 调整模型（lag10–15） | female β=0.1135（+12.0%/倍增，p<0.001）；male β=0.0808（+8.4%，p=0.002） |
+| `country_exposure_gems_compound.csv` | 372,960 rows; 40 compounds; 222 countries |
+| `country_exposure_gems.csv` | 9,324 rows |
+| `asir_country.csv` | 8,976 rows; 204 countries; 22 years; 2 sexes |
+| `panel_covariates.csv` | 8,624 rows; 196 countries |
+| `coverage_matrix.csv` | 5,060 rows |
+| Adjusted model (lag 10–15) | female β = 0.1135 (+12.0% per doubling, p < 0.001); male β = 0.0808 (+8.4%, p = 0.002) |
 
-执行顺序、参数口径与完整复现步骤见 [`docs/09_可复现工作流.md`](../docs/09_可复现工作流.md)。
+Execution order, parameter definitions and the full reproduction chain:
+[docs/REPRODUCTION.md](../docs/REPRODUCTION.md).

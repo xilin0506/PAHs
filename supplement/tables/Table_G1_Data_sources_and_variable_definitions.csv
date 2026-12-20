@@ -1,0 +1,11 @@
+﻿Dataset / variable,Definition and unit,Source and version / identifier,Temporal coverage,Spatial coverage,Role in analysis,Notes
+PAH emissions,"40 individual PAH species (16 parent PAHs, 14 other parent PAHs, 10 methylated PAHs), national total by sector","GEMS global emission inventory, v8.1 (1980-2021)","Annual, 1980-2021",National (grid to country),Exposure source,BaP-equivalent (BaP-eq) computed as sum of species emissions x TEF
+Thyroid cancer ASIR,"Age-standardized incidence rate per 100,000 person-years","IHME Global Burden of Disease Study 2023, GBD Results Tool (extract ID c437ee83-1)","Annual, 2000-2021","National, female and male",Primary outcome,Filters: incidence / thyroid cancer / age-standardized / rate
+GDP per capita,"GDP per capita, current USD (log-transformed)",World Bank World Development Indicators (2025 release),"Annual, 2000-2021",National,Core covariate,log_gdp
+Urbanization,Urban population as % of total population,World Bank World Development Indicators (2025 release),"Annual, 2000-2021",National,Core covariate,urban_pct
+PM2.5,"Population-weighted annual mean PM2.5 concentration (ug/m3), lag10-15 average",World Bank / WHO ambient air pollution data,"Annual, 1980-2021",National,Core covariate,pm25_lag10_15
+Adult overweight,Prevalence of overweight among adults (%),World Bank / WHO Global Health Observatory,"Annual (interpolated), 2000-2021",National,Extended covariate,overweight_rate
+UHC service coverage,WHO Universal Health Coverage service coverage index (0-100),WHO Global Health Observatory,"Annual, 2000-2021",National,Stratification variable,uhc_index; not entered as a continuous covariate
+Smoking prevalence,Current tobacco smoking prevalence (%),World Bank World Development Indicators,Sparse annual,National,Descriptive only,smoking_rate; too sparse for models
+Population,National population totals and gridded population for downscaling,Natural Earth population totals; gridded population for areal weighting,2000-2021,National / grid,Exposure aggregation and small-country sensitivity,Grid-to-country population weighting
+Country boundaries,Administrative boundaries at 1:110m scale,"Natural Earth, 1:110m Cultural Vectors",2021 version,Global,Spatial masking and mapping,ISO3 harmonization
